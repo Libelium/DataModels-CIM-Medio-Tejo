@@ -21,6 +21,36 @@
     "object": "urn:ngsi-ld:Patient:idicare:7",
     "observedAt": "2026-11-17T09:30:00Z"
   },
+  "deviceCategory": {
+    "type": "Property",
+    "value": [
+      "sensor"
+    ],
+    "observedAt": "2026-11-17T09:30:00Z"
+  },
+  "controlledProperty": {
+    "type": "Property",
+    "value": [
+      "temperature",
+      "movementActivity"
+    ],
+    "observedAt": "2026-11-17T09:30:00Z"
+  },
+  "address": {
+    "type": "Property",
+    "value": {
+      "addressLocality": "Alcanena",
+      "addressRegion": "Oeste e Vale do Tejo",
+      "district": "Santarém",
+      "addressCountry": "Portugal"
+    },
+    "observedAt": "2026-11-17T09:30:00Z"
+  },
+  "dataProvider": {
+    "type": "Property",
+    "value": "cimt",
+    "observedAt": "2026-11-17T09:30:00Z"
+  },
   "batteryLevel": {
     "type": "Property",
     "value": 0.83,

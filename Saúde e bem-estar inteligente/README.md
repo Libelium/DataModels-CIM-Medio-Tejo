@@ -6,7 +6,7 @@ A **saúde e o bem-estar inteligente** (acompanhamento de pessoas idosas isolada
 
 | Modelo | Representa | Modelo de referência |
 |--------|------------|----------------------|
-| `Device` | Cada relógio: o seu estado, a sua posição e as suas relações com a conta e o paciente | CNMD ([Sensores](https://github.com/amagovpt/CATALOGO_MODELOS_DADOS_TI/tree/main/Comuns/Sensores)) |
+| `Device` | Cada relógio: a sua identificação, o município, o seu estado, a sua posição e as suas relações com a conta e o paciente | CNMD ([Sensores](https://github.com/amagovpt/CATALOGO_MODELOS_DADOS_TI/tree/main/Comuns/Sensores)) |
 | `Alert` | Cada queda detetada por um relógio | CNMD ([Alertas e avisos da proteção civil](https://github.com/amagovpt/CATALOGO_MODELOS_DADOS_TI/tree/main/Justi%C3%A7a%2C%20sistema%20judici%C3%A1rio%20e%20seguran%C3%A7a%20p%C3%BAblica/Prote%C3%A7%C3%A3o%20e%20socorro/Alertas%20e%20avisos%20da%20prote%C3%A7%C3%A3o%20civil)) |
 | `Patient` | Cada paciente que usa um relógio | Smart Data Models ([Patient](https://github.com/smart-data-models/dataModel.HL7/tree/master/Patient), dataModel.HL7, versão 0.0.2) |
 | `Person` | O titular da conta a que estão associados os pacientes e os relógios | Smart Data Models ([Person](https://github.com/smart-data-models/dataModel.Organization/tree/master/Person), dataModel.Organization, versão 0.0.1) |
@@ -55,6 +55,10 @@ Cada relógio tem uma entidade, com o identificador `urn:ngsi-ld:Device:idicare:
 | type | String | Tipo de entidade | Valor constante igual a `Device`. |
 | refAccount | Relationship | Conta a que o relógio está associado | Entidade `Person`, ex.: `urn:ngsi-ld:Person:idicare:102`. Omitida se a origem não a indicar. Atributo adicional. |
 | refDeviceModel | Relationship | Modelo do relógio | URN `urn:ngsi-ld:DeviceModel:idicare:<modelo>` (ex.: `L19PRO`). A entidade `DeviceModel` não é criada, porque a origem não dá dados do modelo. Omitida se a origem não o indicar. |
+| deviceCategory | Array | Categoria do dispositivo | Valor constante `["sensor"]`. |
+| controlledProperty | Array | Grandezas que o relógio mede | Valor constante `["temperature", "movementActivity"]`: a temperatura corporal e o movimento (quedas e passos), os únicos valores do enumerado do CNMD que o relógio mede. Ver [Diferenças](#diferenças-em-relação-ao-cnmd-e-aos-modelos-de-referência). |
+| address | Object | Município do relógio | `addressLocality` (o município), `addressRegion` (`Oeste e Vale do Tejo`), `district` (`Santarém`) e `addressCountry` (`Portugal`). Só ao nível do município, sem rua nem número, porque o relógio pertence a uma pessoa. O município é o do tenant. |
+| dataProvider | String | Fornecedor dos dados | `cimt` (CIM Médio Tejo). |
 | deviceState | String | Estado do relógio | Enumerado: `active` ou `inactive`, derivado do indicador de atividade da origem. |
 | refPatient | Relationship | Paciente que usa o relógio | Entidade `Patient`, ex.: `urn:ngsi-ld:Patient:idicare:7`. Omitida enquanto o relógio não tiver paciente. Atributo adicional. |
 | batteryLevel | Number | Nível da bateria | Fração de 0 a 1 (83 % → 0,83): a origem envia uma percentagem, que a PGU divide por 100 (por confirmar com o fornecedor). |
@@ -62,7 +66,7 @@ Cada relógio tem uma entidade, com o identificador `urn:ngsi-ld:Device:idicare:
 | location | GeoJSON | Posição do relógio | `Point`, em WGS84 (assumido, por confirmar). Dado pessoal. |
 | locationSource | String | Método de localização | Ex.: `GPS`. Os valores possíveis estão por confirmar (previsivelmente `GPS`, `LBS` ou `WiFi`). Atributo adicional. |
 
-O modelo do CNMD tem ainda propriedades que a PGU não publica, como `address`, `controlledProperty`, `value` e `deviceCategory`. Estão previstas no [JSON Schema](schema/Device.schema.json), como opcionais.
+O modelo do CNMD tem ainda a propriedade `value`, que a PGU não publica (ver [Diferenças](#diferenças-em-relação-ao-cnmd-e-aos-modelos-de-referência)). Está prevista no [JSON Schema](schema/Device.schema.json), como opcional.
 
 ### Propriedades obrigatórias
 
@@ -72,12 +76,12 @@ Os atributos obrigatórios do modelo `Device` do CNMD e a sua situação na PGU 
 |-------------|-----------|------|
 | `id` | Sim | |
 | `type` | Sim | |
-| `address` | Não | A posição é dada por `location`. |
-| `controlledProperty` | Não | Ver [Diferenças](#diferenças-em-relação-ao-cnmd-e-aos-modelos-de-referência). |
+| `address` | Sim | Só ao nível do município. A posição do relógio é dada por `location`. |
+| `controlledProperty` | Sim | Só `temperature` e `movementActivity`. Ver [Diferenças](#diferenças-em-relação-ao-cnmd-e-aos-modelos-de-referência). |
 | `refDeviceModel` | Sim | Omitida se a origem não indicar o modelo. |
-| `value` | Não | |
-| `deviceCategory` | Não | |
-| `dataProvider` | Não | |
+| `value` | Não | Ver [Diferenças](#diferenças-em-relação-ao-cnmd-e-aos-modelos-de-referência). |
+| `deviceCategory` | Sim | |
+| `dataProvider` | Sim | |
 
 O [JSON Schema](schema/Device.schema.json) deste repositório só exige `id` e `type`, porque o relógio recebe os atributos de dois pedidos e com atualização parcial.
 
@@ -187,10 +191,10 @@ O modelo dos Smart Data Models tem ainda `device`, `result`, `status`, `operator
 2. **`name` e `birthDate` do `Patient` cifrados.** Por serem dados pessoais cifrados pela PGU, o `name` deixa de ser a lista `HumanName` do FHIR e a `birthDate` deixa de ser uma data: ambos são texto. O mesmo se aplica ao `name` da `Person`.
 3. **`DeviceMeasurement` com um atributo por sinal vital.** O modelo prevê uma medida genérica por entidade (`controlledProperty`, `numValue` e `unit`); a PGU publica uma entidade por relógio, com um atributo adicional por sinal vital e por dado de movimento, porque os Smart Data Models não têm atributos para sinais vitais. `refDevice` e `dateObserved` são os do modelo.
 4. **`DeviceOperation` com `refDevice` e `operationType` em texto livre.** O modelo usa `device`, e `operationType` é uma lista fechada (`event`, `maintenance`, `fault`, `installation`, `upgrade`, `other`); a origem não tem lista de valores, pelo que os tipos de registo são publicados como vêm.
-5. **`Device` sem `controlledProperty`, `value`, `deviceCategory` nem `address`**, obrigatórios no CNMD, porque a origem só dá a identidade, o estado, a bateria, o sinal e a posição do relógio. A `controlledProperty` está prevista no modelo de dados, mas a ingestão atual não a publica.
+5. **`Device` sem `value`, e com `controlledProperty` limitada.** O `value` do CNMD é **um único valor** medido pelo dispositivo, e um relógio mede várias grandezas em simultâneo (frequência cardíaca, tensão arterial sistólica e diastólica, saturação de oxigénio e temperatura), pelo que não há um valor único que o represente: as leituras são publicadas no `DeviceMeasurement`, cada uma com a sua unidade. O enumerado de `controlledProperty` do CNMD não tem frequência cardíaca, saturação de oxigénio nem tensão arterial; só se publicam os valores do enumerado que o relógio mede, `temperature` e `movementActivity`. Não se publica `location` (a posição é um dado pessoal, sujeito à validação do DPO) nem `speed` (a origem devolve sempre o mesmo valor). `address` é publicada só ao nível do município.
 6. **`rssi` sem `unitCode`.** O modelo pede dBm ou mW; enquanto a escala da origem não estiver confirmada, é publicado sem unidade.
 7. **O `DeviceModel` não é criado.** `refDeviceModel` refere um URN de uma entidade que não existe, porque a origem não dá dados do modelo.
-8. **`dataProvider` e `source` não são publicados.** Todas as entidades vêm da mesma origem, e o município é dado pelo tenant.
+8. **`source` não é publicado.** Todas as entidades vêm da mesma origem, a API da Idicare. O `dataProvider` do `Device` é `cimt`; as restantes entidades não o publicam, e o município é dado pelo tenant.
 9. **Atributos adicionais:** `refAccount`, `refPatient` e `locationSource` no `Device`; `refAccount` no `Patient`; `email` na `Person`; `heartRate`, `bloodPressureSystolic`, `bloodPressureDiastolic`, `bodyTemperature`, `spo2`, `steps`, `altitude`, `locationAccuracy` e `speed` no `DeviceMeasurement`; `refDevice` no `DeviceOperation`. Não existem nos modelos de referência e, conforme indicado no CNMD, podem ser ignorados na integração de dados provenientes de várias entidades.
 10. **`location` não inclui a metainformação `coordinateSystem`** indicada nas notas do CNMD. As coordenadas são publicadas em GeoJSON (WGS84), de acordo com as convenções deste repositório.
 11. **Identificadores.** Seguem a convenção deste repositório, `urn:ngsi-ld:<Tipo>:<identificador>`, em vez da estrutura `urn:<organização>:<tipo-do-recurso>:<identificador-local>` recomendada nas FAQ do CNMD. Não incluem o município.

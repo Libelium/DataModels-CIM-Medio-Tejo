@@ -4,7 +4,7 @@
   "modelTags": "CNMD",
   "$id": "https://raw.githubusercontent.com/Libelium/DataModels-CIM-Medio-Tejo/main/Sa%C3%BAde%20e%20bem-estar%20inteligente/schema/Device.schema.json",
   "title": "Schema Device da PGU do Médio Tejo",
-  "description": "Aparelho (hardware, software e firmware) destinado a realizar uma tarefa concreta. Derivado do schema Device do CNMD (versão 0.1.0) para os relógios inteligentes de acompanhamento de pessoas idosas: address, controlledProperty, refDeviceModel, value e deviceCategory não são obrigatórios, e são acrescentados os atributos refAccount, refPatient e locationSource. O relógio recebe os atributos de dois pedidos da origem (identidade e estado, e leitura), com atualização parcial, pelo que só id e type são obrigatórios.",
+  "description": "Aparelho (hardware, software e firmware) destinado a realizar uma tarefa concreta. Derivado do schema Device do CNMD (versão 0.1.0) para os relógios inteligentes de acompanhamento de pessoas idosas: refDeviceModel e value não são obrigatórios (o value não é publicado, porque um relógio mede várias grandezas), a controlledProperty só tem as grandezas do enumerado que o relógio mede, e são acrescentados os atributos refAccount, refPatient e locationSource. O relógio recebe os atributos de dois pedidos da origem (identidade e estado, e leitura), com atualização parcial, pelo que só id e type são obrigatórios.",
   "type": "object",
   "allOf": [
     {
@@ -188,7 +188,7 @@
         },
         "address": {
           "type": "object",
-          "description": "Propriedade. Morada associada ao dispositivo. Modelo: 'https://schema.org/address'. Não publicado pela PGU.",
+          "description": "Propriedade. Morada associada ao dispositivo. Modelo: 'https://schema.org/address'. A PGU publica-a só ao nível do município (addressLocality, addressRegion, district e addressCountry), sem rua nem número.",
           "properties": {
             "addressCountry": {
               "type": "string",
