@@ -2,15 +2,14 @@
 
 ## Descrição
 
-A **saúde e o bem-estar inteligente** (acompanhamento de pessoas idosas isoladas com relógios inteligentes) é representada na PGU com seis modelos: dois do Catálogo Nacional de Modelos de Dados (CNMD) e quatro dos [Smart Data Models](https://github.com/smart-data-models) da FIWARE Foundation, que não têm modelo equivalente no CNMD:
+A **saúde e o bem-estar inteligente** (acompanhamento de pessoas idosas isoladas com relógios inteligentes) é representada na PGU com cinco modelos: dois do Catálogo Nacional de Modelos de Dados (CNMD) e três dos [Smart Data Models](https://github.com/smart-data-models) da FIWARE Foundation, que não têm modelo equivalente no CNMD:
 
 | Modelo | Representa | Modelo de referência |
 |--------|------------|----------------------|
-| `Device` | Cada relógio: a sua identificação, o município, o seu estado, a sua posição e as suas relações com a conta e o paciente | CNMD ([Sensores](https://github.com/amagovpt/CATALOGO_MODELOS_DADOS_TI/tree/main/Comuns/Sensores)) |
+| `Device` | Cada relógio: a sua identificação, o município, o seu estado, a sua posição, os seus sinais vitais e as suas relações com a conta e o paciente | CNMD ([Sensores](https://github.com/amagovpt/CATALOGO_MODELOS_DADOS_TI/tree/main/Comuns/Sensores)) |
 | `Alert` | Cada queda detetada por um relógio | CNMD ([Alertas e avisos da proteção civil](https://github.com/amagovpt/CATALOGO_MODELOS_DADOS_TI/tree/main/Justi%C3%A7a%2C%20sistema%20judici%C3%A1rio%20e%20seguran%C3%A7a%20p%C3%BAblica/Prote%C3%A7%C3%A3o%20e%20socorro/Alertas%20e%20avisos%20da%20prote%C3%A7%C3%A3o%20civil)) |
 | `Patient` | Cada paciente que usa um relógio | Smart Data Models ([Patient](https://github.com/smart-data-models/dataModel.HL7/tree/master/Patient), dataModel.HL7, versão 0.0.2) |
 | `Person` | O titular da conta a que estão associados os pacientes e os relógios | Smart Data Models ([Person](https://github.com/smart-data-models/dataModel.Organization/tree/master/Person), dataModel.Organization, versão 0.0.1) |
-| `DeviceMeasurement` | Os sinais vitais e os dados de movimento de cada relógio | Smart Data Models ([DeviceMeasurement](https://github.com/smart-data-models/dataModel.Device/tree/master/DeviceMeasurement), dataModel.Device, versão 0.1.0) |
 | `DeviceOperation` | Os registos de funcionamento de cada relógio (opcional) | Smart Data Models ([DeviceOperation](https://github.com/smart-data-models/dataModel.Device/tree/master/DeviceOperation), dataModel.Device, versão 0.0.1) |
 
 Os modelos utilizam o formato NGSI-LD, sendo compatíveis com [ETSI GS CIM 009 V1.5.1, Context Information Management (CIM) - NGSI-LD API](https://www.etsi.org/deliver/etsi_gs/CIM/001_099/009/01.05.01_60/gs_cim009v010501p.pdf), da [ETSI](https://www.etsi.org/).
@@ -26,11 +25,11 @@ Os dados provêm da API de parceiros da Idicare, o fornecedor dos relógios. A A
 | `/api/accounts` | O titular da conta | `Person` |
 | `/api/patients` | Os pacientes da conta | `Patient` |
 | `/api/devices` | Os relógios da conta: `imei`, `accountId`, `watchType`, `active` e `patientId` | `Device` |
-| `/api/readings/{imei}` | As leituras de cada relógio | `DeviceMeasurement` e `Device` |
+| `/api/readings/{imei}` | As leituras de cada relógio | `Device` |
 | `/api/falls/{imei}` | As quedas detetadas por cada relógio | `Alert` |
 | `/api/logs/{imei}` | Os registos de funcionamento (início de sessão, SOS, relógio não colocado…) | `DeviceOperation` |
 
-A conta, os pacientes e os relógios só são publicados quando mudam; as leituras, as quedas e os registos são publicados uma única vez, por ordem. Cada leitura chega com todos os valores em texto e a maior parte pode ser nula: um valor nulo, vazio ou não numérico é omitido, e um valor zero é um valor. Uma leitura que só traz bateria, sinal ou posição atualiza só o `Device`, e só uma leitura com pelo menos um sinal vital atualiza o `DeviceMeasurement`. Os identificadores têm o formato `urn:ngsi-ld:<Tipo>:idicare:<identificador>`, sem o município: o tenant isola os dados de cada um.
+A conta, os pacientes e os relógios só são publicados quando mudam; as leituras, as quedas e os registos são publicados uma única vez, por ordem. Cada leitura chega com todos os valores em texto e a maior parte pode ser nula: um valor nulo, vazio ou não numérico é omitido, e um valor zero é um valor. Cada leitura atualiza o `Device` do relógio, com o estado do equipamento (bateria, sinal e posição) e os sinais vitais que traga; uma leitura sem nenhum valor não gera atualização. Os identificadores têm o formato `urn:ngsi-ld:<Tipo>:idicare:<identificador>`, sem o município: o tenant isola os dados de cada um.
 
 **Os exemplos deste diretório são ilustrativos:** têm o mesmo formato com que as entidades são publicadas, mas o IMEI, os identificadores, a posição e os valores não correspondem a dados reais, e os valores cifrados são aleatórios e não escondem nenhum texto.
 
@@ -45,7 +44,7 @@ Os dados de saúde, o nome, o email, a data de nascimento e a posição de pesso
 
 ## Modelo `Device`
 
-Cada relógio tem uma entidade, com o identificador `urn:ngsi-ld:Device:idicare:<imei>`, em que `<imei>` é o IMEI do relógio. Recebe atributos de dois pedidos da origem, com atualização parcial: `/api/devices` (identidade, relações e estado) e as leituras (posição, bateria e sinal).
+Cada relógio tem uma entidade, com o identificador `urn:ngsi-ld:Device:idicare:<imei>`, em que `<imei>` é o IMEI do relógio. Recebe atributos de dois pedidos da origem, com atualização parcial: `/api/devices` (identidade, relações e estado) e as leituras (posição, bateria, sinal e sinais vitais). O histórico obtém-se pela API temporal NGSI-LD.
 
 ### Propriedades
 
@@ -65,6 +64,15 @@ Cada relógio tem uma entidade, com o identificador `urn:ngsi-ld:Device:idicare:
 | rssi | Number | Intensidade do sinal móvel | A escala (dBm, percentagem ou barras) está por confirmar, pelo que é publicada sem `unitCode`. |
 | location | GeoJSON | Posição do relógio | `Point`, em WGS84 (assumido, por confirmar). Dado pessoal. |
 | locationSource | String | Método de localização | Ex.: `GPS`. Os valores possíveis estão por confirmar (previsivelmente `GPS`, `LBS` ou `WiFi`). Atributo adicional. |
+| heartRate | Number | Frequência cardíaca | Em batimentos por minuto (bpm). LOINC 8867-4. Atributo adicional. |
+| bloodPressureSystolic | Number | Pressão arterial sistólica | Em mmHg (unidade assumida, por confirmar). LOINC 8480-6. Atributo adicional. |
+| bloodPressureDiastolic | Number | Pressão arterial diastólica | Em mmHg (unidade assumida, por confirmar). LOINC 8462-4. Atributo adicional. |
+| bodyTemperature | Number | Temperatura corporal | `unitCode` `CEL` (°C). LOINC 8310-5. Atributo adicional. |
+| spo2 | Number | Saturação de oxigénio no sangue | Em percentagem. LOINC 59408-5. Atributo adicional. |
+| steps | Number | Número de passos | LOINC 55423-8. Por confirmar se é o acumulado diário ou o de cada leitura. Atributo adicional. |
+| altitude | Number | Altitude | Unidade por confirmar (previsivelmente metros). Atributo adicional. |
+| locationAccuracy | Number | Precisão da localização | Unidade por confirmar (previsivelmente metros). Atributo adicional. |
+| speed | Number | Velocidade de deslocação | Unidade por confirmar. Atributo adicional. |
 
 O modelo do CNMD tem ainda a propriedade `value`, que a PGU não publica (ver [Diferenças](#diferenças-em-relação-ao-cnmd-e-aos-modelos-de-referência)). Está prevista no [JSON Schema](schema/Device.schema.json), como opcional.
 
@@ -113,30 +121,6 @@ Cada conta tem uma entidade, com o identificador `urn:ngsi-ld:Person:idicare:<co
 | type | String | Tipo de entidade | Valor constante igual a `Person`. |
 | name | String | Nome do titular da conta | Dado pessoal: cifrado pela PGU. |
 | email | String | Email do titular da conta | Dado pessoal: cifrado pela PGU. Atributo adicional, não existente nos Smart Data Models. |
-
-## Modelo `DeviceMeasurement`
-
-Cada relógio tem uma única entidade de medidas, com o identificador `urn:ngsi-ld:DeviceMeasurement:idicare:<imei>`, que é atualizada com cada leitura; o histórico obtém-se pela API temporal NGSI-LD. A entidade só é criada se a leitura trouxer pelo menos um sinal vital. Os Smart Data Models não têm atributos para sinais vitais, pelo que cada medida é um atributo adicional, com o código LOINC equivalente.
-
-### Propriedades
-
-| Propriedade | Tipo | Descrição | Nota |
-|-------------|------|-----------|------|
-| id | URI | Identificador único da entidade | `urn:ngsi-ld:DeviceMeasurement:idicare:<imei>`. Segue a convenção de identificadores deste repositório. |
-| type | String | Tipo de entidade | Valor constante igual a `DeviceMeasurement`. |
-| refDevice | Relationship | Relógio que efetuou a leitura | Entidade `Device` do relógio. |
-| dateObserved | DateTime | Data e hora da leitura | De acordo com a norma [ISO 8601-1:2019](https://www.iso.org/standard/70907.html), em UTC. A origem envia segundos Unix. |
-| heartRate | Number | Frequência cardíaca | Em batimentos por minuto (bpm). LOINC 8867-4. Atributo adicional. |
-| bloodPressureSystolic | Number | Pressão arterial sistólica | Em mmHg (unidade assumida, por confirmar). LOINC 8480-6. Atributo adicional. |
-| bloodPressureDiastolic | Number | Pressão arterial diastólica | Em mmHg (unidade assumida, por confirmar). LOINC 8462-4. Atributo adicional. |
-| bodyTemperature | Number | Temperatura corporal | `unitCode` `CEL` (°C). LOINC 8310-5. Atributo adicional. |
-| spo2 | Number | Saturação de oxigénio no sangue | Em percentagem. LOINC 59408-5. Atributo adicional. |
-| steps | Number | Número de passos | LOINC 55423-8. Por confirmar se é o acumulado diário ou o de cada leitura. Atributo adicional. |
-| altitude | Number | Altitude | Unidade por confirmar (previsivelmente metros). Atributo adicional. |
-| locationAccuracy | Number | Precisão da localização | Unidade por confirmar (previsivelmente metros). Atributo adicional. |
-| speed | Number | Velocidade de deslocação | Unidade por confirmar. Atributo adicional. |
-
-O modelo dos Smart Data Models tem ainda `numValue`, `textValue`, `controlledProperty`, `deviceType`, `measurementType`, `outlier` e `unit`, que a PGU não publica. Estão previstos no [JSON Schema](schema/DeviceMeasurement.schema.json), como opcionais.
 
 ## Modelo `Alert`
 
@@ -187,15 +171,15 @@ O modelo dos Smart Data Models tem ainda `device`, `result`, `status`, `operator
 
 ## Diferenças em relação ao CNMD e aos modelos de referência
 
-1. **Modelos dos Smart Data Models.** O CNMD só tem modelos equivalentes para o `Device` e o `Alert`; o `Patient`, a `Person`, o `DeviceMeasurement` e o `DeviceOperation` seguem os Smart Data Models, como previsto no Caderno de Encargos.
+1. **Modelos dos Smart Data Models.** O CNMD só tem modelos equivalentes para o `Device` e o `Alert`; o `Patient`, a `Person` e o `DeviceOperation` seguem os Smart Data Models, como previsto no Caderno de Encargos.
 2. **`name` e `birthDate` do `Patient` cifrados.** Por serem dados pessoais cifrados pela PGU, o `name` deixa de ser a lista `HumanName` do FHIR e a `birthDate` deixa de ser uma data: ambos são texto. O mesmo se aplica ao `name` da `Person`.
-3. **`DeviceMeasurement` com um atributo por sinal vital.** O modelo prevê uma medida genérica por entidade (`controlledProperty`, `numValue` e `unit`); a PGU publica uma entidade por relógio, com um atributo adicional por sinal vital e por dado de movimento, porque os Smart Data Models não têm atributos para sinais vitais. `refDevice` e `dateObserved` são os do modelo.
+3. **Sinais vitais no `Device`, um atributo por sinal.** Os Smart Data Models têm o `DeviceMeasurement`, com uma medida genérica por entidade (`controlledProperty`, `numValue` e `unit`), mas não têm atributos para sinais vitais, e o CNMD só admite um `value` por dispositivo. A PGU publica cada sinal vital e cada dado de movimento como um atributo adicional do próprio `Device`, que é atualizado com cada leitura, com o código LOINC equivalente nas notas. Não existe entidade `DeviceMeasurement`.
 4. **`DeviceOperation` com `refDevice` e `operationType` em texto livre.** O modelo usa `device`, e `operationType` é uma lista fechada (`event`, `maintenance`, `fault`, `installation`, `upgrade`, `other`); a origem não tem lista de valores, pelo que os tipos de registo são publicados como vêm.
-5. **`Device` sem `value`, e com `controlledProperty` limitada.** O `value` do CNMD é **um único valor** medido pelo dispositivo, e um relógio mede várias grandezas em simultâneo (frequência cardíaca, tensão arterial sistólica e diastólica, saturação de oxigénio e temperatura), pelo que não há um valor único que o represente: as leituras são publicadas no `DeviceMeasurement`, cada uma com a sua unidade. O enumerado de `controlledProperty` do CNMD não tem frequência cardíaca, saturação de oxigénio nem tensão arterial; só se publicam os valores do enumerado que o relógio mede, `temperature` e `movementActivity`. Não se publica `location` (a posição é um dado pessoal, sujeito à validação do DPO) nem `speed` (a origem devolve sempre o mesmo valor). `address` é publicada só ao nível do município.
+5. **`Device` sem `value`, e com `controlledProperty` limitada.** O `value` do CNMD é **um único valor** medido pelo dispositivo, e um relógio mede várias grandezas em simultâneo (frequência cardíaca, tensão arterial sistólica e diastólica, saturação de oxigénio e temperatura), pelo que não há um valor único que o represente: os sinais vitais são publicados como atributos adicionais do próprio `Device`, cada um com a sua unidade. O enumerado de `controlledProperty` do CNMD não tem frequência cardíaca, saturação de oxigénio nem tensão arterial; só se publicam os valores do enumerado que o relógio mede, `temperature` e `movementActivity`. Não constam `location` (a posição é um dado pessoal, sujeito à validação do DPO) nem `speed` (a origem devolve sempre o mesmo valor), embora a posição e a velocidade sejam publicadas como atributos do `Device`. `address` é publicada só ao nível do município.
 6. **`rssi` sem `unitCode`.** O modelo pede dBm ou mW; enquanto a escala da origem não estiver confirmada, é publicado sem unidade.
 7. **O `DeviceModel` não é criado.** `refDeviceModel` refere um URN de uma entidade que não existe, porque a origem não dá dados do modelo.
 8. **`source` não é publicado.** Todas as entidades vêm da mesma origem, a API da Idicare. O `dataProvider` do `Device` é `cimt`; as restantes entidades não o publicam, e o município é dado pelo tenant.
-9. **Atributos adicionais:** `refAccount`, `refPatient` e `locationSource` no `Device`; `refAccount` no `Patient`; `email` na `Person`; `heartRate`, `bloodPressureSystolic`, `bloodPressureDiastolic`, `bodyTemperature`, `spo2`, `steps`, `altitude`, `locationAccuracy` e `speed` no `DeviceMeasurement`; `refDevice` no `DeviceOperation`. Não existem nos modelos de referência e, conforme indicado no CNMD, podem ser ignorados na integração de dados provenientes de várias entidades.
+9. **Atributos adicionais:** `refAccount`, `refPatient`, `locationSource`, `heartRate`, `bloodPressureSystolic`, `bloodPressureDiastolic`, `bodyTemperature`, `spo2`, `steps`, `altitude`, `locationAccuracy` e `speed` no `Device`; `refAccount` no `Patient`; `email` na `Person`; `refDevice` no `DeviceOperation`. Não existem nos modelos de referência e, conforme indicado no CNMD, podem ser ignorados na integração de dados provenientes de várias entidades.
 10. **`location` não inclui a metainformação `coordinateSystem`** indicada nas notas do CNMD. As coordenadas são publicadas em GeoJSON (WGS84), de acordo com as convenções deste repositório.
 11. **Identificadores.** Seguem a convenção deste repositório, `urn:ngsi-ld:<Tipo>:<identificador>`, em vez da estrutura `urn:<organização>:<tipo-do-recurso>:<identificador-local>` recomendada nas FAQ do CNMD. Não incluem o município.
 12. **Alertas só para quedas.** O SOS e o relógio não colocado chegam como `DeviceOperation`, e não como `Alert`.
@@ -213,7 +197,6 @@ O contexto JSON-LD próprio da PGU, que define os atributos adicionais, está po
 | `Device` | [exemplos/Device.json](exemplos/Device.json) | [schema/Device.schema.json](schema/Device.schema.json) |
 | `Patient` | [exemplos/Patient.json](exemplos/Patient.json) | [schema/Patient.schema.json](schema/Patient.schema.json) |
 | `Person` | [exemplos/Person.json](exemplos/Person.json) | [schema/Person.schema.json](schema/Person.schema.json) |
-| `DeviceMeasurement` | [exemplos/DeviceMeasurement.json](exemplos/DeviceMeasurement.json) | [schema/DeviceMeasurement.schema.json](schema/DeviceMeasurement.schema.json) |
 | `Alert` | [exemplos/Alert.json](exemplos/Alert.json) | [schema/Alert.schema.json](schema/Alert.schema.json) |
 | `DeviceOperation` | [exemplos/DeviceOperation.json](exemplos/DeviceOperation.json) | [schema/DeviceOperation.schema.json](schema/DeviceOperation.schema.json) |
 
