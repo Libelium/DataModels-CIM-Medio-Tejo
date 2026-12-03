@@ -4,7 +4,7 @@
   "modelTags": "CNMD",
   "$id": "https://raw.githubusercontent.com/Libelium/DataModels-CIM-Medio-Tejo/main/Sa%C3%BAde%20e%20bem-estar%20inteligente/schema/Device.schema.json",
   "title": "Schema Device da PGU do Médio Tejo",
-  "description": "Aparelho (hardware, software e firmware) destinado a realizar uma tarefa concreta. Derivado do schema Device do CNMD (versão 0.1.0) para os relógios inteligentes de acompanhamento de pessoas idosas: refDeviceModel e value não são obrigatórios (o value não é publicado, porque um relógio mede várias grandezas), a controlledProperty só tem as grandezas do enumerado que o relógio mede, e são acrescentados os atributos refAccount, refPatient e locationSource. O relógio recebe os atributos de dois pedidos da origem (identidade e estado, e leitura), com atualização parcial, pelo que só id e type são obrigatórios.",
+  "description": "Aparelho (hardware, software e firmware) destinado a realizar uma tarefa concreta. Derivado do schema Device do CNMD (versão 0.1.0) para os relógios inteligentes de acompanhamento de pessoas idosas: refDeviceModel e value não são obrigatórios (o value não é publicado, porque um relógio mede várias grandezas), a controlledProperty só tem as grandezas do enumerado que o relógio mede, e são acrescentados os atributos refAccount, refPatient e locationSource e, como atributos adicionais, os sinais vitais e os dados de movimento de cada leitura. O relógio recebe os atributos de dois pedidos da origem (identidade e estado, e leitura), com atualização parcial, pelo que só id e type são obrigatórios.",
   "type": "object",
   "allOf": [
     {
@@ -275,6 +275,50 @@
         "locationSource": {
           "type": "string",
           "description": "Propriedade. Método de localização do relógio (ex.: GPS). Os valores possíveis estão por confirmar (previsivelmente GPS, LBS ou WiFi). Atributo adicional, não existente no CNMD."
+        },
+        "heartRate": {
+          "type": "number",
+          "description": "Propriedade. Frequência cardíaca, em batimentos por minuto (bpm). Equivalente LOINC 8867-4. Atributo adicional, não existente no CNMD.",
+          "minimum": 0
+        },
+        "bloodPressureSystolic": {
+          "type": "number",
+          "description": "Propriedade. Pressão arterial sistólica, em mmHg (unidade assumida, por confirmar). Equivalente LOINC 8480-6. Atributo adicional.",
+          "minimum": 0
+        },
+        "bloodPressureDiastolic": {
+          "type": "number",
+          "description": "Propriedade. Pressão arterial diastólica, em mmHg (unidade assumida, por confirmar). Equivalente LOINC 8462-4. Atributo adicional.",
+          "minimum": 0
+        },
+        "bodyTemperature": {
+          "type": "number",
+          "description": "Propriedade. Temperatura corporal, em graus Celsius (unitCode CEL). Equivalente LOINC 8310-5. Atributo adicional."
+        },
+        "spo2": {
+          "type": "number",
+          "description": "Propriedade. Saturação de oxigénio no sangue (SpO2), em percentagem. Equivalente LOINC 59408-5. Atributo adicional.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "steps": {
+          "type": "number",
+          "description": "Propriedade. Número de passos. Equivalente LOINC 55423-8. Por confirmar se é o acumulado diário ou o de cada leitura. Atributo adicional.",
+          "minimum": 0
+        },
+        "altitude": {
+          "type": "number",
+          "description": "Propriedade. Altitude. Unidade por confirmar (previsivelmente metros). Atributo adicional."
+        },
+        "locationAccuracy": {
+          "type": "number",
+          "description": "Propriedade. Precisão da localização. Unidade por confirmar (previsivelmente metros). Atributo adicional.",
+          "minimum": 0
+        },
+        "speed": {
+          "type": "number",
+          "description": "Propriedade. Velocidade de deslocação. Unidade por confirmar. Atributo adicional.",
+          "minimum": 0
         }
       }
     }
